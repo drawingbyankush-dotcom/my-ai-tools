@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>All-in-One Mobile AI & Converter Tools</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0f1724;--card:#0b1220;--accent:#06b6d4;--muted:#94a3b8;color-scheme:dark}
+  *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial}
+  body{margin:0;background:linear-gradient(180deg,#071025 0%, #071b2a 100%);color:#e6eef6;min-height:100vh}
+  .wrap{max-width:980px;margin:18px auto;padding:16px}
+  header{display:flex;gap:12px;align-items:center;justify-content:space-between}
+  header h1{font-size:18px;margin:0}
+  header p{margin:0;font-size:12px;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03)}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  button, input[type="file"], select{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 10px;border-radius:8px;color:inherit}
+  input, textarea{background:transparent;border:1px solid rgba(255,255,255,0.05);padding:8px;border-radius:8px;color:inherit;width:100%}
+  .tool-title{font-weight:600;margin-bottom:8px}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px}
+  img.preview{max-width:100%;border-radius:8px;margin-top:8px}
+  .controls{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .download-link{display:inline-block;margin-top:8px;padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.05);text-decoration:none;color:inherit}
+  select.small{width:120px}
+  footer{font-size:12px;color:var(--muted);text-align:center;margin-top:18px}
+  @media(min-width:720px){.grid{grid-template-columns:1fr 1fr}}
+  .small-muted{font-size:12px;color:var(--muted)}
+  .danger{color:#ffb4b4}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>All-in-One Tools — Mobile Friendly</h1>
+      <p>Image / PDF / OCR / TTS / STT + Simple BG remover — no server needed</p>
+    </div>
+    <div style="text-align:right">
+      <div class="small-muted">Made for phone — copy & paste to host</div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- Image Upload & Preview -->
+    <div class="card">
+      <div class="tool-title">1) Upload Image (use for image tools)</div>
+      <input id="imgfile" type="file" accept="image/*">
+      <div class="hint">Choose an image (jpg/png/webp). Preview below.</div>
+      <img id="preview" class="preview" src="" alt="" style="display:none">
+      <div id="imgmeta" class="small-muted"></div>
+    </div>
+
+    <!-- Convert & Compress -->
+    <div class="card">
+      <div class="tool-title">2) Image → JPG/PNG / Resize / Compress / Download</div>
+
+      <label class="small-muted">Output format</label>
+      <div class="row">
+        <select id="outFormat" class="small">
+          <option value="image/jpeg">JPG (good for PDF)</option>
+          <option value="image/png">PNG (lossless)</option>
+        </select>
+        <input id="quality" type="number" min="10" max="100" value="80" style="width:100px" placeholder="Quality %"> 
+        <input id="resizeW" type="number" min="1" placeholder="Width px (optional)" style="width:160px">
+        <input id="resizeH" type="number" min="1" placeholder="Height px (optional)" style="width:160px">
+      </div>
+
+      <div class="controls">
+        <button id="convertBtn">Convert / Compress</button>
+        <a id="dlImg" class="download-link" href="#" download="image.jpg" style="display:none">Download Image</a>
+      </div>
+      <div id="convHint" class="hint"></div>
+    </div>
+
+    <!-- JPG to PDF -->
+    <div class="card">
+      <div class="tool-title">3) Image → PDF</div>
+      <label class="small-muted">PDF page size</label>
+      <div class="row">
+        <select id="pdfSize" class="small">
+          <option value="a4">A4</option>
+          <option value="letter">Letter</option>
+          <option value="auto">Auto (image size)</option>
+        </select>
+        <button id="imgToPdf">Generate PDF</button>
+        <a id="dlPdf" class="download-link" href="#" download="document.pdf" style="display:none">Download PDF</a>
+      </div>
+      <div class="hint">Multiple images: upload one-by-one and click generate each time.</div>
+    </div>
+
+    <!-- PNG/JPG to PDF / compress PDF (basic) -->
+    <div class="card">
+      <div class="tool-title">4) Basic PDF Compressor (image-quality based)</div>
+      <div class="row">
+        <input id="pdfQuality" type="number" min="10" max="100" value="70" style="width:140px"> 
+        <button id="compressPdfBtn">Compress (simple)</button>
+        <a id="dlCompPdf" class="download-link" href="#" download="compressed.pdf" style="display:none">Download Compressed PDF</a>
+      </div>
+      <div class="hint">This reduces image quality inside new PDF; not full advanced PDF compression.</div>
+    </div>
+
+    <!-- OCR -->
+    <div class="card">
+      <div class="tool-title">5) Image → Text (OCR)</div>
+      <div class="row">
+        <button id="ocrBtn">Run OCR (Tesseract.js)</button>
+        <a id="dlTxt" class="download-link" href="#" download="ocr.txt" style="display:none">Download Text</a>
+      </div>
+      <textarea id="ocrOut" rows="6" placeholder="OCR result will appear here..." style="margin-top:8px"></textarea>
+      <div class="hint">Large images may take a few seconds on phone.</div>
+    </div>
+
+    <!-- Text to Speech -->
+    <div class="card">
+      <div class="tool-title">6) Text → Speech</div>
+      <textarea id="ttsText" rows="4" placeholder="Type text here..."></textarea>
+      <div class="row" style="margin-top:8px">
+        <select id="voiceSelect"></select>
+        <button id="speakBtn">Speak</button>
+        <button id="stopSpeak">Stop</button>
+      </div>
+      <div class="hint">Uses your browser's built-in TTS. Chrome on Android works well.</div>
+    </div>
+
+    <!-- Speech to Text -->
+    <div class="card">
+      <div class="tool-title">7) Speech → Text</div>
+      <div class="row">
+        <button id="startRec">Start Recording</button>
+        <button id="stopRec">Stop</button>
+      </div>
+      <textarea id="sttOut" rows="4" placeholder="Recognized text appears here..." style="margin-top:8px"></textarea>
+      <div class="hint">Requires microphone permission. Works best in Chrome/Edge on Android.</div>
+    </div>
+
+    <!-- Simple BG Remover -->
+    <div class="card">
+      <div class="tool-title">8) Simple Background Remover (color based)</div>
+      <div class="hint">Best for plain single-color backgrounds (white/green). For complex removal, add Remove.bg API key below.</div>
+
+      <div class="row" style="margin-top:8px">
+        <input id="bgColor" placeholder="Background color (e.g. #ffffff or rgb(255,255,255))" value="#ffffff" style="width:180px">
+        <input id="tolerance" type="number" value="60" min="0" max="255" style="width:120px">
+        <button id="removeBgBtn">Remove BG</button>
+      </div>
+
+      <div style="margin-top:8px">
+        <label class="small-muted">Optional: Remove.bg API key (paste if you have one)</label>
+        <input id="removeBgKey" placeholder="sk_xxx (optional)">
+        <button id="useRemoveBgApi">Use API (if key provided)</button>
+      </div>
+
+      <a id="dlPng" class="download-link" href="#" download="no-bg.png" style="display:none">Download PNG (transparent)</a>
+    </div>
+
+    <!-- Small FAQ / Notes -->
+    <div class="card">
+      <div class="tool-title">Notes & Quick Tips</div>
+      <ul class="small-muted">
+        <li>Host this file as a static HTML page to embed in Google Sites via iframe (Sites blocks inline JS). Easiest: host on GitHub Pages or Netlify (both free) and embed the page.</li>
+        <li>OCR uses Tesseract.js (runs on device). It may be slow on older phones.</li>
+        <li>Text-to-speech and Speech-to-text require browser support (Chrome recommended on Android).</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer class="small-muted">
+    Made for you — copy, host, and use. Agar chahiye, main Google Sites me iframe/host karna bhi bata dunga.
+  </footer>
+</div>
+
+<!-- Libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://unpkg.com/tesseract.js@4.0.2/dist/tesseract.min.js"></script>
+
+<script>
+/* ---------- Helpers ---------- */
+function readFileAsImage(file){
+  return new Promise((res, rej)=>{
+    const img = new Image();
+    const reader = new FileReader();
+    reader.onload = e=>{
+      img.onload = ()=>res({img, dataUrl: e.target.result});
+      img.onerror = rej;
+      img.src = e.target.result;
+    };
+    reader.onerror = rej;
+    reader.readAsDataURL(file);
+  });
+}
+function canvasFromImage(img, w, h){
+  const canvas = document.createElement('canvas');
+  canvas.width = w || img.naturalWidth;
+  canvas.height = h || img.naturalHeight;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+function dataUrlToBlob(dataUrl){
+  const arr = dataUrl.split(','), mime = arr[0].match(/:(.*?);/)[1];
+  const bstr = atob(arr[1]); let n = bstr.length; const u8arr = new Uint8Array(n);
+  while(n--) u8arr[n] = bstr.charCodeAt(n);
+  return new Blob([u8arr], {type:mime});
+}
+
+/* ---------- DOM ---------- */
+const imgfile = document.getElementById('imgfile');
+const preview = document.getElementById('preview');
+const imgmeta = document.getElementById('imgmeta');
+let current = {file:null, img:null, dataUrl:null};
+
+imgfile.addEventListener('change', async (e)=>{
+  const f = e.target.files[0];
+  if(!f) return;
+  const {img, dataUrl} = await readFileAsImage(f);
+  current.file = f; current.img = img; current.dataUrl = dataUrl;
+  preview.src = dataUrl; preview.style.display='block';
+  imgmeta.textContent = `Name: ${f.name} • ${f.type} • ${Math.round(f.size/1024)} KB • ${img.naturalWidth}×${img.naturalHeight}px`;
+  // reset download links
+  document.getElementById('dlImg').style.display='none';
+  document.getElementById('dlPdf').style.display='none';
+  document.getElementById('dlCompPdf').style.display='none';
+  document.getElementById('dlPng').style.display='none';
+  document.getElementById('dlTxt').style.display='none';
+});
+
+/* ---------- Convert / Compress ---------- */
+document.getElementById('convertBtn').addEventListener('click', async ()=>{
+  if(!current.img) {alert('Upload image first'); return;}
+  const outFormat = document.getElementById('outFormat').value;
+  let q = parseInt(document.getElementById('quality').value||80)/100;
+  if(isNaN(q) || q<=0) q=0.8;
+  const w = parseInt(document.getElementById('resizeW').value)||current.img.naturalWidth;
+  const h = parseInt(document.getElementById('resizeH').value)||current.img.naturalHeight;
+  const canvas = canvasFromImage(current.img, w, h);
+  const dataUrl = canvas.toDataURL(outFormat, q);
+  const blob = dataUrlToBlob(dataUrl);
+  const url = URL.createObjectURL(blob);
+  const dl = document.getElementById('dlImg');
+  dl.href = url; dl.style.display='inline-block';
+  dl.download = `converted.${outFormat.includes('png')? 'png':'jpg'}`;
+  document.getElementById('convHint').textContent = `Converted: ${Math.round(blob.size/1024)} KB • ${w}×${h}`;
+});
+
+/* ---------- Image -> PDF ---------- */
+const { jsPDF } = window.jspdf;
+document.getElementById('imgToPdf').addEventListener('click', async ()=>{
+  if(!current.img){alert('Upload image first'); return;}
+  const size = document.getElementById('pdfSize').value;
+  const imgW = current.img.naturalWidth;
+  const imgH = current.img.naturalHeight;
+  let pdf;
+  if(size==='a4'){ pdf = new jsPDF('portrait','pt','a4'); }
+  else if(size==='letter'){ pdf = new jsPDF('portrait','pt','letter'); }
+  else { // auto - set page to image size in px -> pt conversion approx
+    const ptW = imgW * 0.75; const ptH = imgH * 0.75;
+    pdf = new jsPDF({unit:'pt',format:[ptW,ptH]});
+  }
+  // add image scaled to page
+  const canvas = canvasFromImage(current.img);
+  const imgData = canvas.toDataURL('image/jpeg', 0.92);
+  const pageW = pdf.internal.pageSize.getWidth();
+  const pageH = pdf.internal.pageSize.getHeight();
+  // fit image preserving aspect ratio
+  const ratio = Math.min(pageW / canvas.width, pageH / canvas.height);
+  const dw = canvas.width * ratio;
+  const dh = canvas.height * ratio;
+  const dx = (pageW - dw)/2;
+  const dy = (pageH - dh)/2;
+  pdf.addImage(imgData, 'JPEG', dx, dy, dw, dh);
+  const out = pdf.output('blob');
+  const url = URL.createObjectURL(out);
+  const dl = document.getElementById('dlPdf');
+  dl.href = url; dl.style.display='inline-block';
+});
+
+/* ---------- Basic PDF "compress" (rebuild with lower image quality) ---------- */
+document.getElementById('compressPdfBtn').addEventListener('click', async ()=>{
+  if(!current.img){alert('Upload image first'); return;}
+  let q = parseInt(document.getElementById('pdfQuality').value||70)/100; if(isNaN(q)) q=0.7;
+  const canvas = canvasFromImage(current.img);
+  const imgData = canvas.toDataURL('image/jpeg', q);
+  const ptW = canvas.width * 0.75, ptH = canvas.height * 0.75;
+  const pdf = new jsPDF({unit:'pt',format:[ptW,ptH]});
+  pdf.addImage(imgData, 'JPEG', 0, 0, ptW, ptH);
+  const out = pdf.output('blob');
+  const url = URL.createObjectURL(out);
+  const dl = document.getElementById('dlCompPdf');
+  dl.href = url; dl.style.display='inline-block';
+});
+
+/* ---------- OCR (Tesseract) ---------- */
+document.getElementById('ocrBtn').addEventListener('click', async ()=>{
+  if(!current.file){alert('Upload image first'); return;}
+  const outArea = document.getElementById('ocrOut');
+  outArea.value = 'Running OCR... (may take some seconds)';
+  try{
+    const worker = Tesseract.createWorker({logger:m=>{/*console.log(m)*/}});
+    await worker.load();
+    await worker.loadLanguage('eng');
+    await worker.initialize('eng');
+    const { data: { text } } = await worker.recognize(current.file);
+    outArea.value = text;
+    const blob = new Blob([text], {type:'text/plain'});
+    const url = URL.createObjectURL(blob);
+    const dl = document.getElementById('dlTxt');
+    dl.href = url; dl.style.display='inline-block';
+    await worker.terminate();
+  }catch(err){
+    outArea.value = 'OCR failed: '+err.message;
+  }
+});
+
+/* ---------- Text to Speech ---------- */
+const synth = window.speechSynthesis;
+const voiceSelect = document.getElementById('voiceSelect');
+function populateVoices(){
+  const voices = synth.getVoices();
+  voiceSelect.innerHTML = '';
+  voices.forEach((v, i)=>{
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = v.name + (v.lang? ' — '+v.lang : '');
+    voiceSelect.appendChild(opt);
+  });
+}
+populateVoices();
+if(synth.onvoiceschanged !== undefined) synth.onvoiceschanged = populateVoices;
+document.getElementById('speakBtn').addEventListener('click', ()=>{
+  const text = document.getElementById('ttsText').value;
+  if(!text) return alert('Type text first');
+  const utter = new SpeechSynthesisUtterance(text);
+  const voices = synth.getVoices();
+  const idx = parseInt(voiceSelect.value) || 0;
+  if(voices[idx]) utter.voice = voices[idx];
+  synth.speak(utter);
+});
+document.getElementById('stopSpeak').addEventListener('click', ()=>synth.cancel());
+
+/* ---------- Speech to Text ---------- */
+let recognition;
+if('webkitSpeechRecognition' in window || 'SpeechRecognition' in window){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SR();
+  recognition.lang = 'en-US';
+  recognition.interimResults = true;
+  recognition.continuous = false;
+  recognition.onresult = (e)=>{
+    const t = Array.from(e.results).map(r=>r[0].transcript).join('');
+    document.getElementById('sttOut').value = t;
+  };
+  recognition.onerror = (e)=>{ console.error(e); alert('Speech recognition error'); };
+}
+document.getElementById('startRec').addEventListener('click', ()=>{
+  if(!recognition){alert('Speech recognition not supported in this browser'); return;}
+  recognition.start();
+});
+document.getElementById('stopRec').addEventListener('click', ()=>{ if(recognition) recognition.stop(); });
+
+/* ---------- Simple Background Remover (color threshold) ---------- */
+document.getElementById('removeBgBtn').addEventListener('click', async ()=>{
+  if(!current.img){alert('Upload image first'); return;}
+  const colorInput = document.getElementById('bgColor').value.trim();
+  const tol = parseInt(document.getElementById('tolerance').value||60);
+  // parse color hex or rgb
+  function parseColor(s){
+    if(s.startsWith('#')){
+      const hex = s.slice(1);
+      const bigint = parseInt(hex.length===3? hex.split('').map(c=>c+c).join(''): hex,16);
+      return [(bigint>>16)&255,(bigint>>8)&255, bigint&255];
+    } else if(s.startsWith('rgb')){
+      return s.match(/(\d+)/g).slice(0,3).map(n=>parseInt(n));
+    } else return [255,255,255];
+  }
+  const target = parseColor(colorInput || '#ffffff');
+  const canvas = canvasFromImage(current.img);
+  const ctx = canvas.getContext('2d');
+  const imgd = ctx.getImageData(0,0,canvas.width,canvas.height);
+  const data = imgd.data;
+  for(let i=0;i<data.length;i+=4){
+    const r=data[i], g=data[i+1], b=data[i+2];
+    const diff = Math.abs(r-target[0]) + Math.abs(g-target[1]) + Math.abs(b-target[2]);
+    if(diff < tol){ data[i+3]=0; } // transparent
+  }
+  ctx.putImageData(imgd,0,0);
+  const out = canvas.toDataURL('image/png');
+  const blob = dataUrlToBlob(out);
+  const url = URL.createObjectURL(blob);
+  const dl = document.getElementById('dlPng');
+  dl.href = url; dl.style.display='inline-block';
+});
+
+/* ---------- Remove.bg API (optional) ---------- */
+document.getElementById('useRemoveBgApi').addEventListener('click', async ()=>{
+  const key = document.getElementById('removeBgKey').value.trim();
+  if(!key){alert('Paste your Remove.bg API key first (sk_xxx)'); return;}
+  if(!current.file){alert('Upload image first'); return;}
+  // call remove.bg (CORS might block from browser). Attempt and warn.
+  try{
+    const fd = new FormData();
+    fd.append('image_file', current.file);
+    const resp = await fetch('https://api.remove.bg/v1.0/removebg', {
+      method:'POST',
+      headers: { 'X-Api-Key': key },
+      body: fd
+    });
+    if(!resp.ok) throw new Error('API failed: '+resp.statusText);
+    const blob = await resp.blob();
+    const url = URL.createObjectURL(blob);
+    document.getElementById('dlPng').href = url;
+    document.getElementById('dlPng').style.display='inline-block';
+    alert('Remove.bg returned an image (download link ready). If request blocked by CORS, host this HTML on a server and retry.');
+  }catch(err){
+    alert('Remove.bg API call failed: ' + err.message + '\nNote: direct browser calls may face CORS. Host this page on a server or use server-side proxy.');
+  }
+});
+
+</script>
+</body>
+          </html>
